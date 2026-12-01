@@ -10,7 +10,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import ApiError, AuthError, LevelgasClient
 from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE, DOMAIN
-from .tank_options import capacity_override_liters, threshold_percent
+from .tank_options import CAPACITY_UNITS, capacity_override_liters, threshold_percent
 
 
 def credentials_schema(email=None):
@@ -148,6 +148,9 @@ class LevelgasOptionsFlow(config_entries.OptionsFlow):
                     user_input.pop("capacity_unit", None)
                 return self.async_create_entry(title="", data=user_input)
         options = self.config_entry.options if user_input is None else user_input
+        capacity_unit = options.get("capacity_unit")
+        if capacity_unit not in CAPACITY_UNITS:
+            capacity_unit = UnitOfVolume.LITERS
         return self.async_show_form(
             step_id="init",
             errors=errors,
@@ -160,9 +163,7 @@ class LevelgasOptionsFlow(config_entries.OptionsFlow):
                             mode=selector.NumberSelectorMode.BOX, min=0, step="any"
                         )
                     ),
-                    vol.Required(
-                        "capacity_unit", default=options.get("capacity_unit", UnitOfVolume.LITERS)
-                    ): selector.SelectSelector(
+                    vol.Required("capacity_unit", default=capacity_unit): selector.SelectSelector(
                         selector.SelectSelectorConfig(
                             options=[
                                 selector.SelectOptionDict(value=UnitOfVolume.LITERS, label="L"),

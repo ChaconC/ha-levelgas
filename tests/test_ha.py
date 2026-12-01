@@ -505,3 +505,24 @@ async def test_options_reports_all_invalid_fields(hass):
         "critical_level": "invalid_threshold",
         "timezone": "invalid_timezone",
     }
+
+
+@pytest.mark.parametrize(
+    ("saved_unit", "submission", "expected_unit"),
+    [("kg", {"capacity": 295}, "L"), ("kg", {}, None), ("gal", {"capacity": 80}, "gal")],
+)
+async def test_options_save_or_clear_capacity_with_default_unit(
+    hass, saved_unit, submission, expected_unit
+):
+    entry = MockConfigEntry(
+        domain="levelgas",
+        data=DATA,
+        unique_id="abc",
+        options={"capacity": 295, "capacity_unit": saved_unit},
+    )
+    entry.add_to_hass(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(flow["flow_id"], submission)
+    assert result["type"] == "create_entry"
+    assert entry.options.get("capacity_unit") == expected_unit
+    assert entry.options.get("capacity") == submission.get("capacity")

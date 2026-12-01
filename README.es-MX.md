@@ -23,11 +23,11 @@ Levelgas también proporciona el consumo promedio diario y las fechas estimadas 
 ## Funciones
 
 - **Las alertas de nivel crítico** se activan cuando el nivel reportado es igual o inferior al umbral.
-- **Tendencias más estables:** una mediana móvil reduce los picos aislados del sensor.
+- **La mediana móvil** reduce los picos aislados del sensor.
 - **Los ajustes por tanque** permiten elegir el intervalo de consulta, la ventana de la mediana y la zona horaria, y modificar la capacidad y el umbral crítico.
-- **Historial persistente:** el suavizado se conserva al reiniciar o actualizar la integración; ambos sensores de nivel admiten historial y estadísticas de largo plazo en Home Assistant.
-- **Recuperación de sesión:** las sesiones vencidas se renuevan automáticamente; si se rechazan las credenciales, aparece una reparación en Home Assistant.
-- **Sin telemetría adicional:** las credenciales y sesiones se guardan en el almacenamiento de configuración de Home Assistant.
+- **El historial de suavizado** se conserva al reiniciar o actualizar la integración. Ambos sensores de nivel admiten historial y estadísticas de largo plazo en Home Assistant.
+- **Las sesiones vencidas** se renuevan automáticamente. Si Levelgas rechaza las credenciales, aparece una reparación en Home Assistant.
+- **Las credenciales y sesiones** se guardan en el almacenamiento de configuración de Home Assistant. La integración no añade telemetría.
 
 <img src="docs/assets/sensors.png" alt="Sensores de Home Assistant con nivel del tanque, nivel suavizado, última lectura y batería" width="428">
 

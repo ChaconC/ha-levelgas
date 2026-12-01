@@ -23,11 +23,11 @@ Levelgas also supplies average daily consumption and forecasts for low and empty
 ## Features
 
 - **Tank alerts** trigger when the raw level reaches or falls below your critical threshold.
-- **Smoother trends:** a rolling median reduces isolated sensor spikes.
+- **Median smoothing** reduces isolated sensor spikes.
 - **Per-tank settings** let you choose the polling interval, median window, and timezone, and override the capacity and critical threshold.
-- **Persistent history:** smoothing survives restarts and integration updates; both level sensors support Home Assistant history and long-term statistics.
-- **Session recovery:** expired sessions renew automatically; rejected credentials trigger a Home Assistant repair.
-- **No added telemetry:** credentials and sessions are stored in Home Assistant's configuration storage.
+- **Smoothing history** survives restarts and integration updates. Both level sensors support Home Assistant history and long-term statistics.
+- **Expired sessions** renew automatically. Rejected credentials trigger a Home Assistant repair.
+- **Credentials and sessions** stay in Home Assistant’s configuration storage. The integration adds no telemetry.
 
 <img src="docs/assets/sensors.png" alt="Home Assistant sensors showing tank level, smoothed tank level, last reading, and battery" width="428">
 
