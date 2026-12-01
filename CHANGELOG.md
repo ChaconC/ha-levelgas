@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-01)
+
+- Show remaining gas volume and alert when the raw level reaches or falls below the critical threshold.
+- Use Levelgas tank capacity and threshold by default, with per-tank overrides in Home Assistant. Capacity accepts liters or US gallons.
+- Expose the daily consumption estimate and the projected critical and empty dates supplied by Levelgas.
+
 ## 1.0.4 (2026-11-17)
 
 - Retry temporary login failures and malformed service responses during session renewal. Explicit authentication rejections still open a Home Assistant repair.
