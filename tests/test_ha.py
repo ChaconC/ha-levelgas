@@ -400,3 +400,22 @@ async def test_tank_estimates_and_local_overrides(hass):
         await save_options(capacity=100, critical_level=70)
         assert float(state("remaining_volume").state) == 69
         assert state("is_critical_level", "binary_sensor").state == "on"
+
+
+@pytest.mark.parametrize("capacity", [0, 1e308])
+async def test_invalid_capacity_in_us_gallons(hass, capacity):
+    entry = MockConfigEntry(domain="levelgas", data=DATA, unique_id="abc")
+    entry.add_to_hass(hass)
+    flow = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        flow["flow_id"],
+        {
+            "poll_hours": 2,
+            "smoothing_samples": 5,
+            "timezone": "America/Mexico_City",
+            "capacity_unit": "gal",
+            "capacity": capacity,
+        },
+    )
+    assert result["type"] == "form"
+    assert result["errors"]["capacity"] == "invalid_capacity"

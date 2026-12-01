@@ -1,7 +1,5 @@
 """Account setup, tank selection, reauthentication and options."""
 
-from math import isfinite
-
 import probatio as vol
 from homeassistant import config_entries
 from homeassistant.const import UnitOfVolume
@@ -9,9 +7,11 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import VolumeConverter
 
 from .api import ApiError, AuthError, LevelgasClient
 from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE, DOMAIN
+from .model import positive_volume
 
 
 def credentials_schema(email=None):
@@ -131,8 +131,14 @@ class LevelgasOptionsFlow(config_entries.OptionsFlow):
             count = user_input["smoothing_samples"]
             if type(count) is not int or count < 3 or count > 31 or count % 2 != 1:
                 errors["base"] = "invalid_window"
-            elif "capacity" in user_input and (
-                user_input["capacity"] <= 0 or not isfinite(user_input["capacity"])
+            elif (
+                "capacity" in user_input
+                and positive_volume(
+                    VolumeConverter.convert(
+                        user_input["capacity"], user_input["capacity_unit"], UnitOfVolume.LITERS
+                    )
+                )
+                is None
             ):
                 errors["capacity"] = "invalid_capacity"
             elif "critical_level" in user_input and not 0 <= user_input["critical_level"] <= 100:
