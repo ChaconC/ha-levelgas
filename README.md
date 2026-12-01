@@ -4,8 +4,8 @@
 
 <img src="custom_components/levelgas/brand/icon.png" alt="Levelgas integration tank icon" width="96">
 
-Monitor your Levelgas tanks in Home Assistant with raw and smoothed tank levels,
-battery status, and sensor timestamps.
+Monitor tank levels, remaining gas, and critical alerts in Home Assistant.
+Levelgas also supplies average daily consumption and forecasts for low and empty tanks.
 
 [![Validation](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml/badge.svg)](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml)
 [![Latest release](https://img.shields.io/github/v/release/ChaconC/ha-levelgas)](https://github.com/ChaconC/ha-levelgas/releases/latest)
@@ -22,9 +22,9 @@ battery status, and sensor timestamps.
 
 ## Features
 
-- Track remaining gas and trigger automations when the raw level reaches the critical threshold.
+- **Tank alerts** trigger when the raw level reaches or falls below your critical threshold.
 - **Smoother trends:** a rolling median reduces isolated sensor spikes.
-- **Configurable updates:** choose the polling interval, median window, and timezone.
+- **Per-tank settings** let you choose the polling interval, median window, and timezone, and override the capacity and critical threshold.
 - **Persistent history:** smoothing survives restarts and integration updates; both level sensors support Home Assistant history and long-term statistics.
 - **Session recovery:** expired sessions renew automatically; rejected credentials trigger a Home Assistant repair.
 - **No added telemetry:** credentials and sessions are stored in Home Assistant's configuration storage.
@@ -43,7 +43,7 @@ battery status, and sensor timestamps.
 | Levelgas estimated critical date | Provider forecast for its own threshold, shown in the `levelgas_threshold_percent` attribute |
 | Levelgas estimated run-out date | Calendar date when Levelgas expects the tank to be empty |
 
-Availability of each estimate depends on the fields Levelgas supplies for your tank.
+After a successful poll, an entity with a missing optional value shows `unknown`. For example, the estimated critical date can be unknown while its attributes still show the provider’s threshold.
 
 ## Installation
 

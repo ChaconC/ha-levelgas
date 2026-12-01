@@ -3,17 +3,16 @@
 import logging
 from datetime import timedelta
 
-from homeassistant.const import UnitOfVolume
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import VolumeConverter
 
 from .api import ApiError, AuthError, LevelgasClient
 from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE, DOMAIN
 from .model import Smoother, normalize_tank
+from .tank_options import capacity_override_liters, threshold_percent
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,14 +52,10 @@ class LevelgasCoordinator(DataUpdateCoordinator):
     def apply_tank_options(self, reading):
         """Resolve local overrides against this tank's latest provider values."""
         options = self.entry.options
-        capacity = reading["capacity_liters"]
-        if "capacity" in options:
-            capacity = VolumeConverter.convert(
-                options["capacity"],
-                options.get("capacity_unit", UnitOfVolume.LITERS),
-                UnitOfVolume.LITERS,
-            )
-        threshold = options.get("critical_level", reading["levelgas_threshold_percent"])
+        capacity = capacity_override_liters(options) or reading["capacity_liters"]
+        threshold = threshold_percent(options.get("critical_level"))
+        if threshold is None:
+            threshold = threshold_percent(reading["levelgas_threshold_percent"])
         level = reading["tank_level"]
         return {
             **reading,

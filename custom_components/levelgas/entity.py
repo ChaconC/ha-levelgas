@@ -1,4 +1,4 @@
-"""Common identity and availability for Levelgas tank entities."""
+"""Common identity for Levelgas tank entities."""
 
 from homeassistant.helpers.entity import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -20,7 +20,3 @@ class LevelgasEntity(CoordinatorEntity):
             manufacturer="Levelgas",
             model="Tank monitor",
         )
-
-    @property
-    def available(self):
-        return super().available and self.coordinator.data[self.entity_description.key] is not None

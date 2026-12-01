@@ -4,8 +4,8 @@
 
 <img src="custom_components/levelgas/brand/icon.png" alt="Ícono de tanque de la integración Levelgas" width="96">
 
-Monitorea tus tanques de gas Levelgas en Home Assistant: nivel reportado y
-suavizado, estado de la batería y fecha de la última lectura.
+Consulta el nivel y el volumen disponible de tus tanques en Home Assistant y recibe alertas de nivel crítico.
+Levelgas también proporciona el consumo promedio diario y las fechas estimadas de nivel crítico y de agotamiento.
 
 [![Validación](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml/badge.svg)](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml)
 [![Última versión](https://img.shields.io/github/v/release/ChaconC/ha-levelgas)](https://github.com/ChaconC/ha-levelgas/releases/latest)
@@ -22,9 +22,9 @@ suavizado, estado de la batería y fecha de la última lectura.
 
 ## Funciones
 
-- Consulta el volumen disponible y activa automatizaciones cuando el nivel reportado llegue al umbral crítico.
+- **Las alertas de nivel crítico** se activan cuando el nivel reportado es igual o inferior al umbral.
 - **Tendencias más estables:** una mediana móvil reduce los picos aislados del sensor.
-- **Actualizaciones configurables:** elige el intervalo de consulta, la ventana de la mediana y la zona horaria.
+- **Los ajustes por tanque** permiten elegir el intervalo de consulta, la ventana de la mediana y la zona horaria, y modificar la capacidad y el umbral crítico.
 - **Historial persistente:** el suavizado se conserva al reiniciar o actualizar la integración; ambos sensores de nivel admiten historial y estadísticas de largo plazo en Home Assistant.
 - **Recuperación de sesión:** las sesiones vencidas se renuevan automáticamente; si se rechazan las credenciales, aparece una reparación en Home Assistant.
 - **Sin telemetría adicional:** las credenciales y sesiones se guardan en el almacenamiento de configuración de Home Assistant.
@@ -43,7 +43,7 @@ suavizado, estado de la batería y fecha de la última lectura.
 | Fecha estimada de nivel crítico de Levelgas | Pronóstico para el umbral del proveedor, indicado en el atributo `levelgas_threshold_percent` |
 | Fecha estimada sin gas de Levelgas | Día en que Levelgas estima que se agotará el gas |
 
-La disponibilidad de cada estimación depende de los datos que Levelgas envíe para tu tanque.
+Si la consulta tiene éxito pero falta un dato opcional, la entidad muestra `unknown` (desconocido). Por ejemplo, la fecha estimada de nivel crítico puede ser desconocida aunque sus atributos indiquen el umbral de Levelgas.
 
 ## Instalación
 

@@ -7,11 +7,10 @@ from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util import dt as dt_util
-from homeassistant.util.unit_conversion import VolumeConverter
 
 from .api import ApiError, AuthError, LevelgasClient
 from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE, DOMAIN
-from .model import positive_volume
+from .tank_options import capacity_override_liters, threshold_percent
 
 
 def credentials_schema(email=None):
@@ -130,29 +129,24 @@ class LevelgasOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             count = user_input["smoothing_samples"]
             if type(count) is not int or count < 3 or count > 31 or count % 2 != 1:
-                errors["base"] = "invalid_window"
-            elif (
-                "capacity" in user_input
-                and positive_volume(
-                    VolumeConverter.convert(
-                        user_input["capacity"], user_input["capacity_unit"], UnitOfVolume.LITERS
-                    )
-                )
-                is None
-            ):
+                errors["smoothing_samples"] = "invalid_window"
+            if "capacity" in user_input and capacity_override_liters(user_input) is None:
                 errors["capacity"] = "invalid_capacity"
-            elif "critical_level" in user_input and not 0 <= user_input["critical_level"] <= 100:
+            if (
+                "critical_level" in user_input
+                and threshold_percent(user_input["critical_level"]) is None
+            ):
                 errors["critical_level"] = "invalid_threshold"
-            else:
-                try:
-                    zone = await dt_util.async_get_time_zone(user_input["timezone"])
-                except OSError, ValueError:
-                    zone = None
-                if zone is not None:
-                    if "capacity" not in user_input:
-                        user_input.pop("capacity_unit", None)
-                    return self.async_create_entry(title="", data=user_input)
-                errors["base"] = "invalid_timezone"
+            try:
+                zone = await dt_util.async_get_time_zone(user_input["timezone"])
+            except OSError, ValueError:
+                zone = None
+            if zone is None:
+                errors["timezone"] = "invalid_timezone"
+            if not errors:
+                if "capacity" not in user_input:
+                    user_input.pop("capacity_unit", None)
+                return self.async_create_entry(title="", data=user_input)
         options = self.config_entry.options if user_input is None else user_input
         return self.async_show_form(
             step_id="init",

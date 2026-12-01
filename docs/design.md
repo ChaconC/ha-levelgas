@@ -25,9 +25,15 @@ timezone change resets the buffer before reseeding it.
 `sensor.py` exposes the tank readings, remaining volume and Levelgas estimates.
 The remaining volume uses the raw percentage and the effective capacity.
 `binary_sensor.py` compares the raw level with the effective critical threshold.
-Local overrides recalculate both values from the cached reading. The provider's
-critical-date forecast carries the provider threshold as an attribute. Percentage sensors
-use measurement statistics; the reading timestamp is a timezone-aware datetime.
+Each valid local override takes effect using the cached reading. A missing or
+invalid override falls back to its corresponding provider value. A successful
+poll with a missing optional value gives the affected entity an `unknown` state.
+A failed poll makes the tank entities `unavailable`. The critical-date forecast
+retains the provider threshold as an attribute when only the date is missing.
+
+The raw and smoothed tank levels, battery percentage, remaining volume, and
+average daily consumption use measurement statistics. Forecasts are calendar
+dates. The last reading is a timezone-aware timestamp.
 The timestamp represents the device reading, never the polling time. Historical
 points initialize smoothing and are not inserted into Recorder retroactively.
 

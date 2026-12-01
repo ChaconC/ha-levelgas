@@ -1,4 +1,4 @@
-"""Raw readings and a median-smoothed level curve."""
+"""Levelgas readings, tank volume and provider estimates."""
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -49,6 +49,8 @@ SENSORS = (
         key="average_daily_consumption",
         translation_key="average_daily_consumption",
         native_unit_of_measurement="L/day",
+        icon="mdi:chart-line",
+        suggested_display_precision=1,
         state_class=SensorStateClass.MEASUREMENT,
     ),
     SensorEntityDescription(
