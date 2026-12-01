@@ -2,9 +2,10 @@
 
 from homeassistant.const import Platform
 
+from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE
 from .coordinator import LevelgasCoordinator
 
-PLATFORMS = [Platform.SENSOR]
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 
 async def async_setup_entry(hass, entry):
@@ -17,8 +18,21 @@ async def async_setup_entry(hass, entry):
 
 
 async def async_update_options(hass, entry):
-    if dict(entry.options) != entry.runtime_data.configured_options:
-        await hass.config_entries.async_reload(entry.entry_id)
+    coordinator = entry.runtime_data
+    previous = coordinator.configured_options
+    if entry.options == previous:
+        return
+    for key, default in (
+        ("poll_hours", DEFAULT_POLL_HOURS),
+        ("smoothing_samples", DEFAULT_SMOOTHING_SAMPLES),
+        ("timezone", DEFAULT_TIMEZONE),
+    ):
+        if entry.options.get(key, default) != previous.get(key, default):
+            await hass.config_entries.async_reload(entry.entry_id)
+            return
+    coordinator.configured_options = dict(entry.options)
+    coordinator.data = coordinator.apply_tank_options(coordinator.data)
+    coordinator.async_update_listeners()
 
 
 async def async_unload_entry(hass, entry):

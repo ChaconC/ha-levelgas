@@ -24,6 +24,7 @@ def validate():
         "__init__.py",
         "config_flow.py",
         "sensor.py",
+        "binary_sensor.py",
         "translations/en.json",
         "brand/icon.png",
     ]:
@@ -34,7 +35,12 @@ def validate():
         "battery",
         "last_reading",
         "tank_level_smoothed",
+        "remaining_volume",
+        "average_daily_consumption",
+        "estimated_critical_date",
+        "estimated_run_out_date",
     }
+    assert set(english["entity"]["binary_sensor"]) == {"is_critical_level"}
     for path in DOMAIN.rglob("*.json"):
         json.loads(path.read_text())
     print("Local integration metadata and translations valid.")

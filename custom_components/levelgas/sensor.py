@@ -6,11 +6,9 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import PERCENTAGE, EntityCategory
-from homeassistant.helpers.entity import DeviceInfo
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfVolume
 
-from .const import DOMAIN
+from .entity import LevelgasEntity
 
 SENSORS = (
     SensorEntityDescription(
@@ -39,6 +37,30 @@ SENSORS = (
         icon="mdi:chart-bell-curve-cumulative",
         suggested_display_precision=1,
     ),
+    SensorEntityDescription(
+        key="remaining_volume",
+        translation_key="remaining_volume",
+        native_unit_of_measurement=UnitOfVolume.LITERS,
+        device_class=SensorDeviceClass.VOLUME_STORAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+    ),
+    SensorEntityDescription(
+        key="average_daily_consumption",
+        translation_key="average_daily_consumption",
+        native_unit_of_measurement="L/day",
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="estimated_run_out_date",
+        translation_key="estimated_run_out_date",
+        device_class=SensorDeviceClass.DATE,
+    ),
+    SensorEntityDescription(
+        key="estimated_critical_date",
+        translation_key="estimated_critical_date",
+        device_class=SensorDeviceClass.DATE,
+    ),
 )
 
 
@@ -46,21 +68,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(LevelgasSensor(entry.runtime_data, description) for description in SENSORS)
 
 
-class LevelgasSensor(CoordinatorEntity, SensorEntity):
-    _attr_has_entity_name = True
-
-    def __init__(self, coordinator, description):
-        super().__init__(coordinator)
-        self.entity_description = description
-        tank_hash = coordinator.entry.data["tank_hash"]
-        self._attr_unique_id = f"{tank_hash}_{description.key}"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, tank_hash)},
-            name=f"Levelgas {coordinator.data['tank_name']}",
-            manufacturer="Levelgas",
-            model="Tank monitor",
-        )
-
+class LevelgasSensor(LevelgasEntity, SensorEntity):
     @property
     def native_value(self):
         return self.coordinator.data[self.entity_description.key]
@@ -76,4 +84,6 @@ class LevelgasSensor(CoordinatorEntity, SensorEntity):
                 "method": "median",
                 "last_reading": data["last_reading"].isoformat(),
             }
+        if self.entity_description.key == "estimated_critical_date":
+            return {"levelgas_threshold_percent": data["levelgas_threshold_percent"]}
         return None

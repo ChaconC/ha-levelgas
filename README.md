@@ -22,7 +22,7 @@ battery status, and sensor timestamps.
 
 ## Features
 
-- **Four sensors per tank:** raw level, smoothed level, battery, and last reading.
+- Track remaining gas and trigger automations when the raw level reaches the critical threshold.
 - **Smoother trends:** a rolling median reduces isolated sensor spikes.
 - **Configurable updates:** choose the polling interval, median window, and timezone.
 - **Persistent history:** smoothing survives restarts and integration updates; both level sensors support Home Assistant history and long-term statistics.
@@ -37,6 +37,13 @@ battery status, and sensor timestamps.
 | Tank level smoothed | Rolling median of distinct readings, with a default window of five |
 | Battery | Sensor battery percentage |
 | Last reading | Sensor timestamp interpreted using the configured timezone |
+| Remaining gas volume | Tank capacity in liters multiplied by the raw level percentage |
+| Critical tank level | Binary sensor. Turns on at or below the threshold and off above it |
+| Levelgas average daily consumption | Provider estimate in L/day |
+| Levelgas estimated critical date | Provider forecast for its own threshold, shown in the `levelgas_threshold_percent` attribute |
+| Levelgas estimated run-out date | Calendar date when Levelgas expects the tank to be empty |
+
+Availability of each estimate depends on the fields Levelgas supplies for your tank.
 
 ## Installation
 
@@ -93,7 +100,13 @@ Open the integration's options under **Settings → Devices & services**.
 | --- | --- | --- |
 | Polling interval | 2 hours | 1–24 hours |
 | Median window | 5 distinct readings | Odd numbers from 3–31 |
+| Tank capacity override | Capacity reported by Levelgas | Positive volume in liters or US gallons |
+| Critical threshold override | Threshold reported by Levelgas | 0–100% |
 | Sensor timezone | `America/Mexico_City` | A valid timezone name matching the Levelgas app for your tank |
+
+Clear either override to use the Levelgas value again. Changing the capacity updates the
+remaining volume. Changing the threshold updates the binary sensor using the latest raw
+reading. Levelgas calculates its consumption and date estimates using its own settings.
 
 > [!IMPORTANT]
 > The API returns timestamps without a UTC offset. Set the sensor timezone to

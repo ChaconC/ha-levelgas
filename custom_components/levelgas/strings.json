@@ -10,11 +10,38 @@
     "abort": {"already_configured": "This tank is already configured.", "no_tanks": "No active tanks were found in this account.", "reauth_successful": "Levelgas has been reconnected."}
   },
   "options": {
-    "step": {"init": {"title": "Reading and smoothing options", "description": "The median uses distinct sensor readings, not polling attempts. Larger windows suppress more noise but delay changes after a refill. Set the timezone used by the Levelgas app for this tank.", "data": {"poll_hours": "Poll interval (hours)", "smoothing_samples": "Median window (odd number of readings)", "timezone": "Sensor timestamp timezone"}}},
-    "error": {"invalid_window": "Choose an odd number from 3 to 31.", "invalid_timezone": "Enter a valid IANA timezone, such as America/Mexico_City."}
+    "step": {
+      "init": {
+        "title": "Tank options",
+        "description": "Larger median windows suppress more noise but delay changes after a refill. Set the timezone used by the app. Leave either override blank to use its Levelgas value.",
+        "data": {
+          "capacity": "Tank capacity override",
+          "capacity_unit": "Capacity unit",
+          "critical_level": "Critical threshold override",
+          "poll_hours": "Poll interval (hours)",
+          "smoothing_samples": "Median window (odd number of readings)",
+          "timezone": "Sensor timestamp timezone"
+        }
+      }
+    },
+    "error": {
+      "invalid_capacity": "Enter a finite capacity greater than zero.",
+      "invalid_threshold": "Enter a percentage between 0 and 100.",
+      "invalid_window": "Choose an odd number from 3 to 31.",
+      "invalid_timezone": "Enter a valid IANA timezone, such as America/Mexico_City."
+    }
   },
-  "entity": {"sensor": {
-    "tank_level": {"name": "Tank level"}, "battery": {"name": "Battery"},
-    "last_reading": {"name": "Last reading"}, "tank_level_smoothed": {"name": "Tank level smoothed"}
-  }}
+  "entity": {
+    "binary_sensor": {"is_critical_level": {"name": "Critical tank level"}},
+    "sensor": {
+      "tank_level": {"name": "Tank level"},
+      "battery": {"name": "Battery"},
+      "last_reading": {"name": "Last reading"},
+      "tank_level_smoothed": {"name": "Tank level smoothed"},
+      "remaining_volume": {"name": "Remaining gas volume"},
+      "average_daily_consumption": {"name": "Levelgas average daily consumption"},
+      "estimated_critical_date": {"name": "Levelgas estimated critical date"},
+      "estimated_run_out_date": {"name": "Levelgas estimated run-out date"}
+    }
+  }
 }

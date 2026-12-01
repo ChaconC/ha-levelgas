@@ -331,3 +331,72 @@ async def test_options_recover_from_malformed_timezone(hass, zone):
         result["flow_id"], {**options, "timezone": "America/Mexico_City"}
     )
     assert result["type"] == "create_entry"
+
+
+async def test_tank_estimates_and_local_overrides(hass):
+    tank = {
+        **TANK,
+        "gasLevel": 20,
+        "capacity": 300,
+        "criticalLevel": 20,
+        "average": {"liters": 3.2},
+        "dateCriticalLevel": "2026-11-03 00:00:00",
+        "dateOutOfGas": "2026-11-15 00:00:00",
+    }
+    entry = MockConfigEntry(domain="levelgas", data=DATA, unique_id="abc")
+    entry.add_to_hass(hass)
+
+    def state(key, platform="sensor"):
+        entity_id = er.async_get(hass).async_get_entity_id(platform, "levelgas", f"abc_{key}")
+        assert entity_id, key
+        return hass.states.get(entity_id)
+
+    async def save_options(**overrides):
+        flow = await hass.config_entries.options.async_init(entry.entry_id)
+        options = {"poll_hours": 2, "smoothing_samples": 5, "timezone": "America/Mexico_City"}
+        result = await hass.config_entries.options.async_configure(
+            flow["flow_id"], {**options, **overrides}
+        )
+        assert result["type"] == "create_entry"
+        await hass.async_block_till_done()
+
+    with patch(
+        "custom_components.levelgas.coordinator.LevelgasClient.tank",
+        new=AsyncMock(return_value=tank),
+    ) as read:
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+        assert float(state("remaining_volume").state) == 60
+        assert state("average_daily_consumption").state == "3.2"
+        assert state("estimated_run_out_date").state == "2026-11-15"
+        critical_date = state("estimated_critical_date")
+        assert critical_date.state == "2026-11-03"
+        assert critical_date.attributes["levelgas_threshold_percent"] == 20
+        assert float(state("tank_level_smoothed").state) > 20
+        assert state("is_critical_level", "binary_sensor").state == "on"
+
+        await save_options(capacity=100, capacity_unit="gal", critical_level=0)
+        assert float(state("remaining_volume").state) == pytest.approx(75.7082, abs=0.001)
+        assert state("is_critical_level", "binary_sensor").state == "off"
+        assert state("estimated_critical_date").attributes["levelgas_threshold_percent"] == 20
+        assert state("average_daily_consumption").state == "3.2"
+        await save_options()
+        assert float(state("remaining_volume").state) == 60
+        assert state("is_critical_level", "binary_sensor").state == "on"
+        assert read.await_count == 1
+
+        read.return_value = {**tank, "gasLevel": 21, "average": None, "dateOutOfGas": "bad"}
+        await entry.runtime_data.async_refresh()
+        assert state("is_critical_level", "binary_sensor").state == "off"
+        assert state("average_daily_consumption").state == "unavailable"
+        assert state("estimated_run_out_date").state == "unavailable"
+        assert state("estimated_critical_date").state == "2026-11-03"
+
+        read.return_value = {**TANK, "capacity": -1, "criticalLevel": True}
+        await entry.runtime_data.async_refresh()
+        assert state("remaining_volume").state == "unavailable"
+        assert state("is_critical_level", "binary_sensor").state == "unavailable"
+        assert state("tank_level").state == "69"
+        await save_options(capacity=100, critical_level=70)
+        assert float(state("remaining_volume").state) == 69
+        assert state("is_critical_level", "binary_sensor").state == "on"
