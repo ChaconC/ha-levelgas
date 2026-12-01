@@ -4,8 +4,8 @@
 
 <img src="custom_components/levelgas/brand/icon.png" alt="Ícono de tanque de la integración Levelgas" width="96">
 
-Monitorea tus tanques de gas Levelgas en Home Assistant: nivel reportado y
-suavizado, estado de la batería y fecha de la última lectura.
+Consulta el nivel y el volumen disponible de tus tanques en Home Assistant y recibe alertas de nivel crítico.
+Levelgas también proporciona el consumo promedio diario y las fechas estimadas de nivel crítico y de agotamiento.
 
 [![Validación](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml/badge.svg)](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml)
 [![Última versión](https://img.shields.io/github/v/release/ChaconC/ha-levelgas)](https://github.com/ChaconC/ha-levelgas/releases/latest)
@@ -22,12 +22,12 @@ suavizado, estado de la batería y fecha de la última lectura.
 
 ## Funciones
 
-- **Cuatro sensores por tanque:** nivel reportado, nivel suavizado, batería y última lectura.
-- **Tendencias más estables:** una mediana móvil reduce los picos aislados del sensor.
-- **Actualizaciones configurables:** elige el intervalo de consulta, la ventana de la mediana y la zona horaria.
-- **Historial persistente:** el suavizado se conserva al reiniciar o actualizar la integración; ambos sensores de nivel admiten historial y estadísticas de largo plazo en Home Assistant.
-- **Recuperación de sesión:** las sesiones vencidas se renuevan automáticamente; si se rechazan las credenciales, aparece una reparación en Home Assistant.
-- **Sin telemetría adicional:** las credenciales y sesiones se guardan en el almacenamiento de configuración de Home Assistant.
+- **Las alertas de nivel crítico** se activan cuando el nivel reportado es igual o inferior al umbral.
+- **La mediana móvil** reduce los picos aislados del sensor.
+- **Los ajustes por tanque** permiten elegir el intervalo de consulta, la ventana de la mediana y la zona horaria, y modificar la capacidad y el umbral crítico.
+- **El historial de suavizado** se conserva al reiniciar o actualizar la integración. Ambos sensores de nivel admiten historial y estadísticas de largo plazo en Home Assistant.
+- **Las sesiones vencidas** se renuevan automáticamente. Si Levelgas rechaza las credenciales, aparece una reparación en Home Assistant.
+- **Las credenciales y sesiones** se guardan en el almacenamiento de configuración de Home Assistant. La integración no añade telemetría.
 
 <img src="docs/assets/sensors.png" alt="Sensores de Home Assistant con nivel del tanque, nivel suavizado, última lectura y batería" width="428">
 
@@ -37,6 +37,13 @@ suavizado, estado de la batería y fecha de la última lectura.
 | Nivel del tanque suavizado | Mediana móvil de lecturas distintas, con una ventana de cinco por defecto |
 | Batería | Porcentaje de batería del sensor |
 | Última lectura | Fecha y hora del sensor, interpretadas con la zona horaria configurada |
+| Volumen disponible | Capacidad del tanque en litros multiplicada por el porcentaje reportado |
+| Nivel crítico del tanque | Sensor binario. Se activa cuando el nivel es igual o inferior al umbral y se desactiva al superarlo |
+| Consumo promedio diario de Levelgas | Estimación del proveedor en L/día |
+| Fecha estimada de nivel crítico de Levelgas | Pronóstico para el umbral del proveedor, indicado en el atributo `levelgas_threshold_percent` |
+| Fecha estimada sin gas de Levelgas | Día en que Levelgas estima que se agotará el gas |
+
+Si la consulta tiene éxito pero falta un dato opcional, la entidad muestra `unknown` (desconocido). Por ejemplo, la fecha estimada de nivel crítico puede ser desconocida aunque sus atributos indiquen el umbral de Levelgas.
 
 ## Instalación
 
@@ -93,7 +100,14 @@ Abre las opciones de la integración en **Ajustes → Dispositivos y servicios**
 | --- | --- | --- |
 | Intervalo de consulta | 2 horas | De 1 a 24 horas |
 | Ventana de la mediana | 5 lecturas distintas | Números impares de 3 a 31 |
+| Capacidad local del tanque | Capacidad reportada por Levelgas | Volumen positivo en litros o galones estadounidenses |
+| Umbral crítico local | Umbral reportado por Levelgas | 0–100% |
 | Zona horaria del sensor | `America/Mexico_City` | Un nombre de zona horaria válido que coincida con el horario de tu tanque en la app de Levelgas |
+
+Deja en blanco cualquiera de los dos campos para volver al valor de Levelgas. Al cambiar
+la capacidad se actualiza el volumen disponible. Al cambiar el umbral se actualiza el
+sensor binario con la última lectura reportada. Levelgas calcula sus estimaciones de
+consumo y fechas con la configuración de su servicio.
 
 > [!IMPORTANT]
 > La API devuelve fechas y horas sin indicar la diferencia respecto a UTC. Usa

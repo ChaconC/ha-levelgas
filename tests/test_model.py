@@ -126,3 +126,11 @@ def test_restart_deduplicates_legacy_sample_in_repeated_dst_hour():
     assert result["smoothing_sample_count"] == 1
     assert result["tank_level_smoothed"] == reading["tank_level"]
     assert result["smoothing_window_start"] == date
+
+
+@pytest.mark.parametrize("bad", [None, True, 0, -1, "3.2", float("inf"), 10**400])
+def test_invalid_optional_volume_fields_preserve_raw_reading(bad):
+    reading = normalize_tank({**tank(), "capacity": bad, "average": {"liters": bad}}, MEXICO_TZ)
+    assert reading["capacity_liters"] is None
+    assert reading["average_daily_consumption"] is None
+    assert reading["tank_level"] == 69

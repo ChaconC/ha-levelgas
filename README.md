@@ -4,8 +4,8 @@
 
 <img src="custom_components/levelgas/brand/icon.png" alt="Levelgas integration tank icon" width="96">
 
-Monitor your Levelgas tanks in Home Assistant with raw and smoothed tank levels,
-battery status, and sensor timestamps.
+Monitor tank levels, remaining gas, and critical alerts in Home Assistant.
+Levelgas also supplies average daily consumption and forecasts for low and empty tanks.
 
 [![Validation](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml/badge.svg)](https://github.com/ChaconC/ha-levelgas/actions/workflows/validate.yaml)
 [![Latest release](https://img.shields.io/github/v/release/ChaconC/ha-levelgas)](https://github.com/ChaconC/ha-levelgas/releases/latest)
@@ -22,12 +22,12 @@ battery status, and sensor timestamps.
 
 ## Features
 
-- **Four sensors per tank:** raw level, smoothed level, battery, and last reading.
-- **Smoother trends:** a rolling median reduces isolated sensor spikes.
-- **Configurable updates:** choose the polling interval, median window, and timezone.
-- **Persistent history:** smoothing survives restarts and integration updates; both level sensors support Home Assistant history and long-term statistics.
-- **Session recovery:** expired sessions renew automatically; rejected credentials trigger a Home Assistant repair.
-- **No added telemetry:** credentials and sessions are stored in Home Assistant's configuration storage.
+- **Tank alerts** trigger when the raw level reaches or falls below your critical threshold.
+- **Median smoothing** reduces isolated sensor spikes.
+- **Per-tank settings** let you choose the polling interval, median window, and timezone, and override the capacity and critical threshold.
+- **Smoothing history** survives restarts and integration updates. Both level sensors support Home Assistant history and long-term statistics.
+- **Expired sessions** renew automatically. Rejected credentials trigger a Home Assistant repair.
+- **Credentials and sessions** stay in Home Assistant’s configuration storage. The integration adds no telemetry.
 
 <img src="docs/assets/sensors.png" alt="Home Assistant sensors showing tank level, smoothed tank level, last reading, and battery" width="428">
 
@@ -37,6 +37,13 @@ battery status, and sensor timestamps.
 | Tank level smoothed | Rolling median of distinct readings, with a default window of five |
 | Battery | Sensor battery percentage |
 | Last reading | Sensor timestamp interpreted using the configured timezone |
+| Remaining gas volume | Tank capacity in liters multiplied by the raw level percentage |
+| Critical tank level | Binary sensor. Turns on at or below the threshold and off above it |
+| Levelgas average daily consumption | Provider estimate in L/day |
+| Levelgas estimated critical date | Provider forecast for its own threshold, shown in the `levelgas_threshold_percent` attribute |
+| Levelgas estimated run-out date | Calendar date when Levelgas expects the tank to be empty |
+
+After a successful poll, an entity with a missing optional value shows `unknown`. For example, the estimated critical date can be unknown while its attributes still show the provider’s threshold.
 
 ## Installation
 
@@ -93,7 +100,13 @@ Open the integration's options under **Settings → Devices & services**.
 | --- | --- | --- |
 | Polling interval | 2 hours | 1–24 hours |
 | Median window | 5 distinct readings | Odd numbers from 3–31 |
+| Tank capacity override | Capacity reported by Levelgas | Positive volume in liters or US gallons |
+| Critical threshold override | Threshold reported by Levelgas | 0–100% |
 | Sensor timezone | `America/Mexico_City` | A valid timezone name matching the Levelgas app for your tank |
+
+Clear either override to use the Levelgas value again. Changing the capacity updates the
+remaining volume. Changing the threshold updates the binary sensor using the latest raw
+reading. Levelgas calculates its consumption and date estimates using its own settings.
 
 > [!IMPORTANT]
 > The API returns timestamps without a UTC offset. Set the sensor timezone to

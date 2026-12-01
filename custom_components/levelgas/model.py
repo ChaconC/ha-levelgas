@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from statistics import median
+from sys import float_info
 
 
 def percent(value):
@@ -22,13 +23,41 @@ def sensor_time(value, tzinfo):
     return result
 
 
+def positive_volume(value):
+    """Levelgas uses zero for missing capacity or an unavailable consumption estimate."""
+    if type(value) in (int, float) and 0 < value <= float_info.max:
+        return value
+    return None
+
+
+def forecast_date(value):
+    """The service expresses local calendar dates as midnight timestamps."""
+    if isinstance(value, str):
+        try:
+            return datetime.strptime(value, "%Y-%m-%d %H:%M:%S").date()
+        except ValueError:
+            pass
+    return None
+
+
 def normalize_tank(tank, tzinfo):
     if not isinstance(tank, dict) or tank.get("status") != 1:
         raise ValueError("Tank is not active")
     for field in ("tankHash", "tankName"):
         if not isinstance(tank.get(field), str) or not tank[field]:
             raise ValueError("Missing tank identity")
+    average = tank.get("average")
+    threshold = tank.get("criticalLevel")
     return {
+        "capacity_liters": positive_volume(tank.get("capacity")),
+        "levelgas_threshold_percent": threshold
+        if type(threshold) is int and 0 <= threshold <= 100
+        else None,
+        "average_daily_consumption": positive_volume(average.get("liters"))
+        if isinstance(average, dict)
+        else None,
+        "estimated_critical_date": forecast_date(tank.get("dateCriticalLevel")),
+        "estimated_run_out_date": forecast_date(tank.get("dateOutOfGas")),
         "tank_hash": tank["tankHash"],
         "tank_name": tank["tankName"],
         "tank_level": percent(tank.get("gasLevel")),

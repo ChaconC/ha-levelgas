@@ -12,6 +12,7 @@ from homeassistant.util import dt as dt_util
 from .api import ApiError, AuthError, LevelgasClient
 from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE, DOMAIN
 from .model import Smoother, normalize_tank
+from .tank_options import capacity_override_liters, threshold_percent
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +49,21 @@ class LevelgasCoordinator(DataUpdateCoordinator):
             self.saved_history,
         )
 
+    def apply_tank_options(self, reading):
+        """Resolve local overrides against this tank's latest provider values."""
+        options = self.entry.options
+        capacity = capacity_override_liters(options) or reading["capacity_liters"]
+        threshold = threshold_percent(options.get("critical_level"))
+        if threshold is None:
+            threshold = threshold_percent(reading["levelgas_threshold_percent"])
+        level = reading["tank_level"]
+        return {
+            **reading,
+            "remaining_volume": capacity * (level / 100) if capacity is not None else None,
+            "threshold_percent": threshold,
+            "is_critical_level": level <= threshold if threshold is not None else None,
+        }
+
     async def _async_update_data(self):
         try:
             tank = await self.client.tank(self.entry.data["tank_hash"])
@@ -65,4 +81,4 @@ class LevelgasCoordinator(DataUpdateCoordinator):
         if snapshot != self.saved_history:
             await self.store.async_save(snapshot)
             self.saved_history = snapshot
-        return reading
+        return self.apply_tank_options(reading)

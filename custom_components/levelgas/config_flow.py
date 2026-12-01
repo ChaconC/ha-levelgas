@@ -2,6 +2,7 @@
 
 import probatio as vol
 from homeassistant import config_entries
+from homeassistant.const import UnitOfVolume
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -9,6 +10,7 @@ from homeassistant.util import dt as dt_util
 
 from .api import ApiError, AuthError, LevelgasClient
 from .const import DEFAULT_POLL_HOURS, DEFAULT_SMOOTHING_SAMPLES, DEFAULT_TIMEZONE, DOMAIN
+from .tank_options import CAPACITY_UNITS, capacity_override_liters, threshold_percent
 
 
 def credentials_schema(email=None):
@@ -127,21 +129,61 @@ class LevelgasOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             count = user_input["smoothing_samples"]
             if type(count) is not int or count < 3 or count > 31 or count % 2 != 1:
-                errors["base"] = "invalid_window"
-            else:
-                try:
-                    zone = await dt_util.async_get_time_zone(user_input["timezone"])
-                except OSError, ValueError:
-                    zone = None
-                if zone is not None:
-                    return self.async_create_entry(title="", data=user_input)
-                errors["base"] = "invalid_timezone"
-        options = self.config_entry.options
+                errors["smoothing_samples"] = "invalid_window"
+            if "capacity" in user_input and capacity_override_liters(user_input) is None:
+                errors["capacity"] = "invalid_capacity"
+            if (
+                "critical_level" in user_input
+                and threshold_percent(user_input["critical_level"]) is None
+            ):
+                errors["critical_level"] = "invalid_threshold"
+            try:
+                zone = await dt_util.async_get_time_zone(user_input["timezone"])
+            except OSError, ValueError:
+                zone = None
+            if zone is None:
+                errors["timezone"] = "invalid_timezone"
+            if not errors:
+                if "capacity" not in user_input:
+                    user_input.pop("capacity_unit", None)
+                return self.async_create_entry(title="", data=user_input)
+        options = self.config_entry.options if user_input is None else user_input
+        capacity_unit = options.get("capacity_unit")
+        if capacity_unit not in CAPACITY_UNITS:
+            capacity_unit = UnitOfVolume.LITERS
         return self.async_show_form(
             step_id="init",
             errors=errors,
             data_schema=vol.Schema(
                 {
+                    vol.Optional(
+                        "capacity", description={"suggested_value": options.get("capacity")}
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            mode=selector.NumberSelectorMode.BOX, min=0, step="any"
+                        )
+                    ),
+                    vol.Required("capacity_unit", default=capacity_unit): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(value=UnitOfVolume.LITERS, label="L"),
+                                selector.SelectOptionDict(
+                                    value=UnitOfVolume.GALLONS, label="US gal"
+                                ),
+                            ]
+                        )
+                    ),
+                    vol.Optional(
+                        "critical_level",
+                        description={"suggested_value": options.get("critical_level")},
+                    ): selector.NumberSelector(
+                        selector.NumberSelectorConfig(
+                            mode=selector.NumberSelectorMode.BOX,
+                            min=0,
+                            max=100,
+                            unit_of_measurement="%",
+                        )
+                    ),
                     vol.Required(
                         "poll_hours", default=options.get("poll_hours", DEFAULT_POLL_HOURS)
                     ): vol.All(vol.Coerce(int), vol.Range(min=1, max=24)),
