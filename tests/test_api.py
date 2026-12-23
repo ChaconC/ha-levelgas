@@ -1,8 +1,34 @@
+from unittest.mock import AsyncMock, MagicMock
+
 import aiohttp
 import pytest
 from aiohttp import web
 
 from custom_components.levelgas.api import ApiError, AuthError, LevelgasClient
+
+
+async def test_login_and_tank_reads_use_current_levelgas_service():
+    # The legacy host still returns HTTP 200 with stale readings.
+    session = MagicMock()
+    response = session.request.return_value.__aenter__.return_value
+    response.status = 200
+    response.json = AsyncMock(
+        side_effect=[
+            {"message": {"userHash": "u", "token": "t"}},
+            {"message": [{"tankHash": "abc"}]},
+            {"message": {"tankHash": "abc"}},
+        ]
+    )
+    client = LevelgasClient(session, "user@example.com", "secret")
+    tanks = await client.tanks()
+    await client.tank(tanks[0]["tankHash"])
+
+    base = "https://lvg.edisoneffect.tech/api/v3/"
+    assert [request.args for request in session.request.call_args_list] == [
+        ("POST", base + "users/login"),
+        ("GET", base + "tanks/tank//"),
+        ("GET", base + "tanks/tank//abc"),
+    ]
 
 
 @pytest.fixture

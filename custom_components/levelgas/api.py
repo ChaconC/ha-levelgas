@@ -1,4 +1,4 @@
-"""Small asynchronous client for the API used by Levelgas Android 9.4.1."""
+"""Small asynchronous client for the Levelgas v3 API."""
 
 import asyncio
 from base64 import b64encode
