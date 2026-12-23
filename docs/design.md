@@ -1,6 +1,8 @@
 # Integration design
 
-`api.py` implements the HTTPS JSON API used by Levelgas Android 9.4.1. Login
+`api.py` uses the HTTPS endpoint from Levelgas Android 9.5.2 with the existing
+9.4.1 login payload. The old endpoint can return stale readings with HTTP 200,
+so the client never falls back to it. Login
 returns an account hash and session token. Subsequent requests use HTTP Basic
 authentication with that pair and the public app identifier. Tank reads are
 read-only. HTTP and application-level failures are checked separately, with one

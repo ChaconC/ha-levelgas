@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-23)
+
+- Restore current tank readings by switching to the API used by Levelgas Android 9.5.2. The previous endpoint continued to return older readings even when requests succeeded.
+
 ## 1.1.0 (2026-12-01)
 
 - Show remaining gas volume and alert when the raw level reaches or falls below the critical threshold.
