@@ -52,25 +52,25 @@ Si la consulta tiene éxito pero falta un dato opcional, la entidad muestra `unk
 - **Home Assistant 2026.10 o posterior.**
 - Una cuenta de Levelgas con correo electrónico, contraseña y al menos un tanque.
 
-### Opción 1: HACS o Marketplace
+<!-- ha-marketplace:exclude-start -->
 
-[![Abrir Levelgas en HACS o Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChaconC&repository=ha-levelgas&category=integration)
+### Marketplace (Home Assistant 2026.11 o posterior)
 
-1. Abre el repositorio con el botón de arriba y agrégalo cuando se te indique.
-2. Instala **Levelgas**.
-3. Reinicia Home Assistant si se solicita.
-4. Continúa con la [configuración inicial](#configuración-inicial).
+[![Abrir Levelgas en Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=ChaconC&repository=ha-levelgas&category=integration)
+
+1. Usa el botón de arriba o abre **Ajustes → Marketplace → Añadir desde un enlace** e ingresa `https://github.com/ChaconC/ha-levelgas`.
+2. Conecta tu cuenta de GitHub si se te solicita y selecciona **Levelgas → Instalar**.
+3. Continúa con la [configuración inicial](#configuración-inicial). La primera instalación desde Marketplace no requiere reiniciar Home Assistant.
 
 <details>
-<summary>Agregar el repositorio personalizado manualmente</summary>
+<summary>Solo para Home Assistant 2026.10 (HACS)</summary>
 
-1. Abre **HACS → ⋮ → Repositorios personalizados**, o **Ajustes → Marketplace** en Home Assistant 2026.11+.
-2. Agrega `https://github.com/ChaconC/ha-levelgas` con el tipo **Integración**.
-3. Instala **Levelgas** y reinicia Home Assistant si se solicita.
+1. Abre [Levelgas en HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=ChaconC&repository=ha-levelgas&category=integration) y agrega el repositorio si se te solicita.
+2. Instala **Levelgas** y sigue las indicaciones de reinicio que aparezcan antes de la [configuración inicial](#configuración-inicial).
 
 </details>
 
-### Opción 2: Instalación manual
+### Instalación manual con el archivo ZIP
 
 1. Descarga `levelgas.zip` de la [última versión](https://github.com/ChaconC/ha-levelgas/releases/latest).
 2. Extrae su contenido en `/config/custom_components/levelgas/`.
@@ -80,6 +80,17 @@ Si la consulta tiene éxito pero falta un dato opcional, la entidad muestra `unk
 > [!IMPORTANT]
 > `manifest.json` debe quedar directamente dentro de `/config/custom_components/levelgas/`,
 > sin una carpeta adicional entre ambos.
+
+<!-- ha-marketplace:exclude-end -->
+
+### Actualizaciones
+
+En Home Assistant 2026.11 o posterior, abre **Ajustes → Actualizaciones** y selecciona **Levelgas**.
+Marketplace también gestiona las instalaciones que migraron desde HACS. En 2026.10, usa HACS.
+
+Si la integración ya está en uso, sigue las indicaciones de **Ajustes → Sistema → Reparaciones**
+para aplicar la actualización. Solo se reinicia Home Assistant. No necesitas reiniciar el equipo.
+Se conserva la configuración de tus tanques.
 
 ## Configuración inicial
 
@@ -177,7 +188,7 @@ para las notas de cada versión y la [licencia MIT](LICENSE).
 ## Desinstalación
 
 1. Elimina cada entrada de Levelgas en **Ajustes → Dispositivos y servicios**. Esto también borra sus muestras de suavizado guardadas.
-2. Desinstala **Levelgas** desde Marketplace o HACS.
-3. Reinicia Home Assistant si se solicita.
+2. Desinstala **Levelgas** desde **Ajustes → Marketplace** (HACS en 2026.10).
+3. Si aparece un aviso de reinicio en **Ajustes → Sistema → Reparaciones**, sigue las indicaciones.
 
 El historial existente de Recorder sigue la política habitual de retención de Home Assistant.
